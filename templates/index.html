@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+{% block title %}Home — RaktSetu Blood Network{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container px-4">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6">
+                <span class="bg-danger bg-opacity-10 text-danger px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-3 d-inline-block">
+                    <i class="fa-solid fa-bolt me-1"></i> Live Emergency Network
+                </span>
+                <h1 class="display-4 font-extrabold text-slate-900 leading-tight mb-4">
+                    Connecting Donors, <br>
+                    Saving Lives in <span class="gradient-text">Real-Time</span>.
+                </h1>
+                <p class="lead text-slate-600 mb-5 max-w-xl">
+                    RaktSetu is an emergency donor matching network powered by Oracle Database PL/SQL triggers and procedures, linking hospitals directly with eligible compatible blood donors.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('emergency') }}" class="btn btn-premium px-4 py-3 d-flex align-items-center gap-2 text-base">
+                        <i class="fa-solid fa-circle-notch fa-spin text-white"></i> View Emergency Board
+                    </a>
+                    {% if not session.get('role') %}
+                        <a href="{{ url_for('donor_register') }}" class="btn btn-premium-outline px-4 py-3 d-flex align-items-center gap-2 text-base">
+                            Register as Donor <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 position-relative text-center">
+                <!-- Visual Blood Drop/Heart Graphic inside card -->
+                <div class="glass-card p-5 max-w-md mx-auto relative overflow-hidden bg-white hover-lift">
+                    <div class="absolute -top-24 -right-24 w-48 h-48 bg-red-100 rounded-full blur-2xl opacity-70"></div>
+                    <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-rose-100 rounded-full blur-2xl opacity-70"></div>
+                    
+                    <div class="w-20 h-20 bg-red-500 rounded-full d-flex align-items-center justify-content-center mx-auto mb-4 shadow-lg shadow-red-200">
+                        <i class="fa-solid fa-heartpulse text-white text-4xl"></i>
+                    </div>
+                    <h3 class="font-bold text-2xl text-slate-900 mb-2">Every Drop Counts</h3>
+                    <p class="text-slate-500 mb-4">Your single donation can save up to three lives. Join our city-wide network of heroes.</p>
+                    
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 d-flex justify-content-around text-center mt-4">
+                        <div>
+                            <span class="d-block text-xl font-bold text-red-600">35+ Days</span>
+                            <span class="text-xs text-slate-400">Shelf Life</span>
+                        </div>
+                        <div class="border-start border-slate-200"></div>
+                        <div>
+                            <span class="d-block text-xl font-bold text-red-600">450 ml</span>
+                            <span class="text-xs text-slate-400">One Unit</span>
+                        </div>
+                        <div class="border-start border-slate-200"></div>
+                        <div>
+                            <span class="d-block text-xl font-bold text-red-600">90 Days</span>
+                            <span class="text-xs text-slate-400">Frequency</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Counters Section -->
+<section class="py-5 bg-white border-y border-slate-100">
+    <div class="container px-4">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="text-slate-400 mb-2 text-3xl"><i class="fa-solid fa-users"></i></div>
+                    <h2 class="font-extrabold text-4xl text-slate-900 counter" data-target="{{ stats.donors }}">{{ stats.donors }}</h2>
+                    <p class="text-sm font-semibold text-slate-500 mb-0 uppercase tracking-wider">Active Donors</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 border-start border-slate-100">
+                    <div class="text-slate-400 mb-2 text-3xl"><i class="fa-solid fa-hospital"></i></div>
+                    <h2 class="font-extrabold text-4xl text-slate-900 counter" data-target="{{ stats.hospitals }}">{{ stats.hospitals }}</h2>
+                    <p class="text-sm font-semibold text-slate-500 mb-0 uppercase tracking-wider">Hospitals Joined</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 border-start border-md-slate-100">
+                    <div class="text-slate-400 mb-2 text-3xl"><i class="fa-solid fa-hand-holding-droplet"></i></div>
+                    <h2 class="font-extrabold text-4xl text-slate-900 counter" data-target="{{ stats.donations }}">{{ stats.donations }}</h2>
+                    <p class="text-sm font-semibold text-slate-500 mb-0 uppercase tracking-wider">Donations Made</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 border-start border-slate-100">
+                    <div class="text-slate-400 mb-2 text-3xl"><i class="fa-solid fa-heart text-danger"></i></div>
+                    <h2 class="font-extrabold text-4xl text-red-600 counter" data-target="{{ stats.lives_saved }}">{{ stats.lives_saved }}</h2>
+                    <p class="text-sm font-semibold text-slate-500 mb-0 uppercase tracking-wider">Lives Saved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 bg-slate-50">
+    <div class="container px-4">
+        <div class="text-center max-w-xl mx-auto mb-16">
+            <h2 class="font-extrabold text-3xl text-slate-900 mb-3">System Features</h2>
+            <p class="text-slate-600">RaktSetu implements advanced workflows integrating modern web frontend and Oracle PL/SQL database backend features.</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card p-4 h-full bg-white d-flex flex-col gap-3">
+                    <div class="w-12 h-12 bg-red-100 rounded-xl d-flex align-items-center justify-content-center text-danger fs-4">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <h5 class="font-bold text-slate-900">Real-Time Emergency Board</h5>
+                    <p class="text-sm text-slate-500 mb-0">Hospitals raise emergency requests instantly viewable by all donors on a public filterable emergency board.</p>
+                </div>
+            </div>
+            <!-- Feature 2 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card p-4 h-full bg-white d-flex flex-col gap-3">
+                    <div class="w-12 h-12 bg-red-100 rounded-xl d-flex align-items-center justify-content-center text-danger fs-4">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </div>
+                    <h5 class="font-bold text-slate-900">Automated Matching (PL/SQL)</h5>
+                    <p class="text-sm text-slate-500 mb-0">An Oracle stored procedure automatically searches for compatible, available donors in the same city when a request is raised.</p>
+                </div>
+            </div>
+            <!-- Feature 3 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card p-4 h-full bg-white d-flex flex-col gap-3">
+                    <div class="w-12 h-12 bg-red-100 rounded-xl d-flex align-items-center justify-content-center text-danger fs-4">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <h5 class="font-bold text-slate-900">Live Inventory Alert Triggers</h5>
+                    <p class="text-sm text-slate-500 mb-0">Whenever hospital inventory falls below a specified threshold, a DB trigger instantly alerts all local compatible donors.</p>
+                </div>
+            </div>
+            <!-- Feature 4 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card p-4 h-full bg-white d-flex flex-col gap-3">
+                    <div class="w-12 h-12 bg-slate-100 rounded-xl d-flex align-items-center justify-content-center text-slate-700 fs-4">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h5 class="font-bold text-slate-900">Secured Authentication</h5>
+                    <p class="text-sm text-slate-500 mb-0">Credentials are secured using industry-standard password hashing, protecting sensitive health worker and donor profiles.</p>
+                </div>
+            </div>
+            <!-- Feature 5 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card p-4 h-full bg-white d-flex flex-col gap-3">
+                    <div class="w-12 h-12 bg-slate-100 rounded-xl d-flex align-items-center justify-content-center text-slate-700 fs-4">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h5 class="font-bold text-slate-900">Admin KPI Dashboard</h5>
+                    <p class="text-sm text-slate-500 mb-0">Consolidated analytics showing registered entities, active requests, real-time donation statuses, and inventory counts.</p>
+                </div>
+            </div>
+            <!-- Feature 6 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card p-4 h-full bg-white d-flex flex-col gap-3">
+                    <div class="w-12 h-12 bg-slate-100 rounded-xl d-flex align-items-center justify-content-center text-slate-700 fs-4">
+                        <i class="fa-solid fa-vial"></i>
+                    </div>
+                    <h5 class="font-bold text-slate-900">Delimiter-Safe Compatibility</h5>
+                    <p class="text-sm text-slate-500 mb-0">Implements correct comma-wrapped substring check (INSTR) in trigger and procedures to avoid false matches (e.g. B+ matching AB+).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blood Compatibility Section -->
+<section class="py-20 bg-white">
+    <div class="container px-4">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-5">
+                <h2 class="font-extrabold text-3xl text-slate-900 mb-3">Understanding Compatibility</h2>
+                <p class="text-slate-600 mb-4">
+                    Knowing which blood types are compatible is crucial during emergencies. A donor's blood type determines who they can safely donate to.
+                </p>
+                <div class="d-flex flex-col gap-3 mt-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="badge-blood mt-1">O-</span>
+                        <div>
+                            <h6 class="font-bold mb-1 text-slate-800">Universal Donor</h6>
+                            <p class="text-xs text-slate-500 mb-0">O- can donate to any blood type during critical emergencies, making it the most needed blood type.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="badge-blood mt-1">AB+</span>
+                        <div>
+                            <h6 class="font-bold mb-1 text-slate-800">Universal Receiver</h6>
+                            <p class="text-xs text-slate-500 mb-0">AB+ individuals can receive blood from all blood types but can only donate to other AB+ individuals.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="glass-card p-4 overflow-hidden border-slate-100 bg-white">
+                    <h5 class="font-bold mb-3 text-slate-900">Universal Blood Compatibility Chart</h5>
+                    <div class="table-responsive">
+                        <table class="table table-custom table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Blood Type</th>
+                                    <th>Can Receive From</th>
+                                    <th>Can Donate To</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge-blood">A+</span></td>
+                                    <td class="text-sm">A+, A-, O+, O-</td>
+                                    <td class="text-sm font-semibold text-danger">A+, AB+</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-blood">A-</span></td>
+                                    <td class="text-sm">A-, O-</td>
+                                    <td class="text-sm font-semibold text-danger">A+, A-, AB+, AB-</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-blood">B+</span></td>
+                                    <td class="text-sm">B+, B-, O+, O-</td>
+                                    <td class="text-sm font-semibold text-danger">B+, AB+</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-blood">B-</span></td>
+                                    <td class="text-sm">B-, O-</td>
+                                    <td class="text-sm font-semibold text-danger">B+, B-, AB+, AB-</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-blood">O+</span></td>
+                                    <td class="text-sm">O+, O-</td>
+                                    <td class="text-sm font-semibold text-danger">A+, B+, O+, AB+</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-blood">O-</span></td>
+                                    <td class="text-sm">O- (Only)</td>
+                                    <td class="text-sm font-semibold text-danger">All Types (Universal)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-blood">AB+</span></td>
+                                    <td class="text-sm">All Types (Universal)</td>
+                                    <td class="text-sm font-semibold text-danger">AB+ only</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge-blood">AB-</span></td>
+                                    <td class="text-sm">AB-, A-, B-, O-</td>
+                                    <td class="text-sm font-semibold text-danger">AB+, AB-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-20 gradient-bg text-white relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+        <!-- SVG lines or shapes -->
+        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="#ffffff" d="M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,181.3C672,181,768,203,864,186.7C960,171,1056,117,1152,112C1248,107,1344,149,1392,170.7L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+    </div>
+    <div class="container px-4 text-center relative z-10 max-w-2xl mx-auto">
+        <h2 class="font-extrabold text-4xl mb-4">Be a Lifesaver Today</h2>
+        <p class="text-lg opacity-90 mb-5">
+            Your registration can make the difference between life and death for someone in a medical crisis. Sign up now and join our active emergency responder community.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            {% if not session.get('role') %}
+                <a href="{{ url_for('donor_register') }}" class="btn btn-light text-danger font-bold rounded-lg px-4 py-3 text-base shadow hover:bg-slate-100">
+                    Register as Donor
+                </a>
+                <a href="{{ url_for('hospital_register') }}" class="btn btn-outline-light font-bold rounded-lg px-4 py-3 text-base">
+                    Register Hospital
+                </a>
+            {% else %}
+                <a href="{{ url_for('emergency') }}" class="btn btn-light text-danger font-bold rounded-lg px-4 py-3 text-base shadow hover:bg-slate-100">
+                    Find Active Requests
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Registration — RaktSetu{% endblock %}
+
+{% block content %}
+<div class="py-16 bg-slate-50 min-h-screen d-flex align-items-center">
+    <div class="container px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-8">
+                <!-- Registration Card -->
+                <div class="glass-card p-5 bg-white border border-slate-100 relative overflow-hidden">
+                    <div class="absolute -top-12 -right-12 w-24 h-24 bg-red-50 rounded-full blur-xl opacity-75"></div>
+                    
+                    <div class="text-center mb-6">
+                        <div class="w-12 h-12 bg-red-100 rounded-xl d-flex align-items-center justify-content-center text-danger fs-4 mx-auto mb-3">
+                            <i class="fa-solid fa-hospital-user"></i>
+                        </div>
+                        <h3 class="font-extrabold text-2xl text-slate-800">Register Hospital</h3>
+                        <p class="text-slate-500 text-sm">Join RaktSetu to manage inventory and request emergency blood.</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('hospital_register') }}" class="needs-validation" novalidate>
+                        <!-- Hospital Name -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label text-xs font-bold text-slate-500 uppercase">Hospital Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="fa-solid fa-hospitals"></i></span>
+                                <input type="text" id="name" name="name" class="form-control border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" placeholder="e.g. Apollo Hospital Bengaluru" required>
+                            </div>
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label text-xs font-bold text-slate-500 uppercase">Email Address (Username)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="fa-solid fa-envelope"></i></span>
+                                <input type="email" id="email" name="email" class="form-control border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" placeholder="apollo.blr@hospital.com" required>
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-3">
+                            <label for="phone" class="form-label text-xs font-bold text-slate-500 uppercase">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="fa-solid fa-phone"></i></span>
+                                <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" class="form-control border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" placeholder="10-digit contact number" required>
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-3">
+                            <label for="password" class="form-label text-xs font-bold text-slate-500 uppercase">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                                <input type="password" id="password" name="password" class="form-control border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" placeholder="••••••••" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <!-- City -->
+                            <div class="col-12">
+                                <label for="city" class="form-label text-xs font-bold text-slate-500 uppercase">City</label>
+                                <input type="text" id="city" name="city" class="form-control border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" placeholder="e.g. Bengaluru" required>
+                            </div>
+                        </div>
+
+                        <!-- Street Address -->
+                        <div class="mb-4">
+                            <label for="address" class="form-label text-xs font-bold text-slate-500 uppercase">Street Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="fa-solid fa-location-dot"></i></span>
+                                <textarea id="address" name="address" rows="2" class="form-control border-slate-200 py-2 focus:border-red-500 focus:shadow-none" placeholder="Bannerghatta Road, Bengaluru - 560076" required></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Register Button -->
+                        <button type="submit" class="btn btn-premium w-full py-2.5 text-sm font-semibold tracking-wide shadow-lg">
+                            <i class="fa-solid fa-hospital me-1"></i> Register Hospital
+                        </button>
+                    </form>
+
+                    <!-- Redirect links -->
+                    <div class="text-center mt-4 text-sm text-slate-500">
+                        Already have a hospital account? <a href="{{ url_for('hospital_login') }}" class="text-danger font-semibold no-underline">Log in here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enable Bootstrap form validation
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}

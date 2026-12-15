@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Hub — RaktSetu{% endblock %}
+
+{% block content %}
+<div class="py-10 bg-slate-50 min-h-screen">
+    <div class="container px-4">
+        <!-- Profile Banner -->
+        <div class="glass-card p-6 bg-white border border-slate-100 mb-6 hover-scale">
+            <div class="row align-items-center gy-4">
+                <div class="col-md-8 d-flex align-items-center gap-4 flex-wrap">
+                    <div class="w-16 h-16 bg-red-100 rounded-full d-flex align-items-center justify-content-center text-danger fs-1">
+                        <i class="fa-solid fa-hospital"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-2xl text-slate-800 mb-1">{{ session.get('name') }}</h2>
+                        <div class="d-flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+                            <span><i class="fa-solid fa-envelope me-1.5 text-danger"></i>{{ session.get('email') }}</span>
+                            <span><i class="fa-solid fa-location-dot me-1.5 text-danger"></i>{{ session.get('city') }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="{{ url_for('hospital_request_new') }}" class="btn btn-premium d-inline-flex align-items-center gap-2">
+                        <i class="fa-solid fa-circle-plus"></i> Raise Emergency Request
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Blood Inventory Management -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 bg-white h-full">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="w-8 h-8 bg-red-100 text-danger rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-warehouse"></i></div>
+                            <h4 class="font-extrabold text-lg text-slate-900 mb-0">Blood Inventory Stock</h4>
+                        </div>
+                        <button class="btn btn-outline-danger btn-xs py-1.5 px-3 rounded-lg text-xs" data-bs-toggle="modal" data-bs-target="#updateInventoryModal">
+                            <i class="fa-solid fa-pencil me-1"></i> Update Stock
+                        </button>
+                    </div>
+
+                    {% if inventory %}
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Blood Type</th>
+                                        <th>Available Units</th>
+                                        <th>Alert Threshold</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in inventory %}
+                                        <tr>
+                                            <td><span class="badge-blood">{{ item.blood_type }}</span></td>
+                                            <td class="font-bold text-slate-700 text-sm">{{ item.units_available }} units</td>
+                                            <td class="text-sm text-slate-500">{{ item.critical_level }} units</td>
+                                            <td>
+                                                {% if item.units_available < item.critical_level %}
+                                                    <span class="badge bg-danger rounded-full px-2.5 py-1 text-xxs font-extrabold uppercase tracking-wide pulse-critical">Critical Alert 🚨</span>
+                                                {% elif item.units_available < 10 %}
+                                                    <span class="badge bg-warning text-dark rounded-full px-2.5 py-1 text-xxs font-bold uppercase">Low Stock</span>
+                                                {% else %}
+                                                    <span class="badge bg-success rounded-full px-2.5 py-1 text-xxs font-bold uppercase">Optimal</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-16 text-slate-400">
+                            <i class="fa-solid fa-boxes-stacked fs-1 mb-2 text-slate-300"></i>
+                            <p class="text-sm mb-3">No inventory data initialized yet. Add counts for blood groups.</p>
+                            <button class="btn btn-premium btn-sm" data-bs-toggle="modal" data-bs-target="#updateInventoryModal">Initialize Inventory</button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Emergency Requests Raised -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 bg-white h-full">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="w-8 h-8 bg-amber-100 text-amber-500 rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-list-check"></i></div>
+                            <h4 class="font-extrabold text-lg text-slate-900 mb-0">Emergency Requests Raised</h4>
+                        </div>
+                        <a href="{{ url_for('hospital_request_new') }}" class="text-danger text-sm font-semibold no-underline"><i class="fa-solid fa-plus me-1"></i>New Request</a>
+                    </div>
+
+                    {% if requests %}
+                        <div class="d-flex flex-col gap-3">
+                            {% for req in requests %}
+                                <div class="p-3 border border-slate-100 rounded-xl bg-slate-50 bg-opacity-30">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge-blood" style="width: 32px; height: 32px; font-size: 12px;">{{ req.blood_type }}</span>
+                                            <span class="text-slate-400 text-xxs">{{ req.requested_on.strftime('%d %b, %Y') if hasattr(req.requested_on, 'strftime') else req.requested_on }}</span>
+                                        </div>
+                                        <div>
+                                            {% if req.status == 'Open' %}
+                                                <span class="badge bg-warning text-dark text-xxs px-2.5 py-0.5 rounded-full uppercase">Open</span>
+                                            {% elif req.status == 'Fulfilled' %}
+                                                <span class="badge bg-success text-xxs px-2.5 py-0.5 rounded-full uppercase">Fulfilled ✅</span>
+                                            {% else %}
+                                                <span class="badge bg-info text-dark text-xxs px-2.5 py-0.5 rounded-full uppercase">{{ req.status }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-xs text-slate-500 mb-1.5">
+                                        <span>Units Fulfilled</span>
+                                        <span class="font-semibold">{{ req.units_fulfilled }} / {{ req.units_needed }} units</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px; border-radius: 3px;">
+                                        {% set progress = (req.units_fulfilled / req.units_needed * 100) | int %}
+                                        <div class="progress-bar bg-danger" role="progressbar" style="width: {{ progress }}%; border-radius: 3px;" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-20 text-slate-400">
+                            <i class="fa-solid fa-notes-medical fs-1 mb-2 text-slate-300"></i>
+                            <p class="text-sm mb-0">No emergency blood requests have been raised yet by this hospital.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Scheduled & Confirmed Donations -->
+            <div class="col-12 mt-4">
+                <div class="glass-card p-4 bg-white">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-green-100 text-success rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                        <h4 class="font-extrabold text-lg text-slate-900 mb-0">Donations & Appointments Scheduled</h4>
+                    </div>
+
+                    {% if donations %}
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Donor Name</th>
+                                        <th>Blood Type</th>
+                                        <th>Units</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for don in donations %}
+                                        <tr>
+                                            <td class="text-xs">{{ don.donation_date.strftime('%d %b %Y') if hasattr(don.donation_date, 'strftime') else don.donation_date }}</td>
+                                            <td class="text-xs font-semibold">{{ don.donor_name }}</td>
+                                            <td><span class="badge-blood" style="width: 28px; height: 28px; font-size: 10px;">{{ don.blood_type }}</span></td>
+                                            <td class="text-xs">{{ don.units }} units</td>
+                                            <td>
+                                                {% if don.status == 'Scheduled' %}
+                                                    <span class="badge bg-warning text-dark text-xxs px-2.5 py-0.5 rounded-full uppercase">Scheduled</span>
+                                                {% elif don.status == 'Completed' %}
+                                                    <span class="badge bg-success text-xxs px-2.5 py-0.5 rounded-full uppercase">Completed</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger text-xxs px-2.5 py-0.5 rounded-full uppercase">{{ don.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if don.status == 'Scheduled' %}
+                                                    <form method="POST" action="{{ url_for('hospital_donation_complete', donation_id=don.donation_id) }}">
+                                                        <button type="submit" class="btn btn-success btn-xs py-1 px-2.5 text-xxs rounded-lg font-bold">
+                                                            Mark Completed
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="text-slate-400 text-xxs">-</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-16 text-slate-400">
+                            <i class="fa-solid fa-calendar-day fs-1 mb-2 text-slate-300"></i>
+                            <p class="text-sm mb-0">No donations are scheduled to be received at this hospital.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Stock Modal -->
+<div class="modal fade" id="updateInventoryModal" tabindex="-1" aria-labelledby="updateInventoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-2xl shadow-lg">
+            <div class="modal-header border-slate-100 py-3">
+                <h5 class="modal-title font-bold text-slate-800" id="updateInventoryModalLabel">Update Blood Inventory</h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('hospital_inventory_update') }}">
+                <div class="modal-body py-4">
+                    <!-- Blood Type selection -->
+                    <div class="mb-3">
+                        <label for="modal_blood_type" class="form-label text-xs font-bold text-slate-500 uppercase">Blood Group</label>
+                        <select id="modal_blood_type" name="blood_type" class="form-select border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" required>
+                            <option value="" disabled selected>Select blood type</option>
+                            {% for bt in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
+                                <option value="{{ bt }}">{{ bt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Available Units -->
+                    <div class="mb-3">
+                        <label for="units" class="form-label text-xs font-bold text-slate-500 uppercase">Available Units</label>
+                        <input type="number" id="units" name="units" min="0" class="form-control border-slate-200 py-2.5 focus:border-red-500" placeholder="e.g. 15" required>
+                    </div>
+
+                    <!-- Critical Alert Level Threshold -->
+                    <div class="mb-2">
+                        <label for="critical_level" class="form-label text-xs font-bold text-slate-500 uppercase">Critical Threshold Alert level</label>
+                        <input type="number" id="critical_level" name="critical_level" min="1" default="5" class="form-control border-slate-200 py-2.5 focus:border-red-500" placeholder="Defaults to 5 units" required>
+                        <div class="form-text text-xxs text-slate-400">Trigger alert notifications to compatible local donors when available units drop below this number.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-slate-100 py-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-2 px-3 rounded-lg" data-bs-toggle="modal">Close</button>
+                    <button type="submit" class="btn btn-premium btn-sm py-2 px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

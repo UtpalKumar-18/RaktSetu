@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Dashboard — RaktSetu{% endblock %}
+
+{% block content %}
+<div class="py-10 bg-slate-50 min-h-screen">
+    <div class="container px-4">
+        <!-- Dashboard Profile Banner -->
+        <div class="glass-card p-6 bg-white border border-slate-100 mb-6 hover-scale">
+            <div class="row align-items-center gy-4">
+                <div class="col-md-8 d-flex align-items-center gap-4 flex-wrap">
+                    <span class="badge-blood" style="width: 64px; height: 64px; font-size: 24px;">{{ donor.blood_type }}</span>
+                    <div>
+                        <h2 class="font-extrabold text-2xl text-slate-800 mb-1">{{ donor.name }}</h2>
+                        <div class="d-flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+                            <span><i class="fa-solid fa-envelope me-1.5 text-danger"></i>{{ donor.email }}</span>
+                            <span><i class="fa-solid fa-phone me-1.5 text-danger"></i>{{ donor.phone }}</span>
+                            <span><i class="fa-solid fa-location-dot me-1.5 text-danger"></i>{{ donor.city }}</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Availability Toggle Switch (AJAX) -->
+                <div class="col-md-4 text-md-end d-flex align-items-center justify-content-md-end gap-3">
+                    <span class="text-sm font-bold text-slate-500 uppercase tracking-wider">Donor Availability</span>
+                    <label class="switch-container">
+                        <input type="checkbox" id="availability-toggle" class="switch-input" {% if donor.is_available == 1 %}checked{% endif %}>
+                        <span class="switch-label"></span>
+                    </label>
+                    <span id="availability-status" class="badge {% if donor.is_available == 1 %}bg-success{% else %}bg-secondary{% endif %} rounded-full px-3 py-1.5 text-xs font-bold uppercase">
+                        {% if donor.is_available == 1 %}Available{% else %}Unavailable{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="row g-4 mb-6">
+            <!-- Donations Completed -->
+            <div class="col-6 col-md-3">
+                <div class="card kpi-card kpi-success p-4 h-full bg-white">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Donations Done</span>
+                    <h3 class="font-extrabold text-3xl text-slate-900 mt-2">{{ stats.donations_count }}</h3>
+                </div>
+            </div>
+            <!-- Total Units Donated -->
+            <div class="col-6 col-md-3">
+                <div class="card kpi-card kpi-primary p-4 h-full bg-white">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Units Contributed</span>
+                    <h3 class="font-extrabold text-3xl text-slate-900 mt-2">{{ stats.total_units }} <span class="text-sm font-semibold text-slate-400">units</span></h3>
+                </div>
+            </div>
+            <!-- Lives Saved -->
+            <div class="col-6 col-md-3">
+                <div class="card kpi-card kpi-info p-4 h-full bg-white">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimated Lives Saved</span>
+                    <h3 class="font-extrabold text-3xl text-info mt-2">{{ stats.lives_saved }}</h3>
+                </div>
+            </div>
+            <!-- Unread Alerts -->
+            <div class="col-6 col-md-3">
+                <a href="{{ url_for('donor_notifications') }}" class="card kpi-card kpi-warning p-4 h-full bg-white no-underline hover-lift">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Alert Notifications</span>
+                        {% if stats.unread_notifications > 0 %}
+                            <span class="badge bg-warning text-dark rounded-full px-2 py-1 text-xxs font-extrabold">NEW</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="font-extrabold text-3xl text-amber-500 mt-2">{{ stats.unread_notifications }}</h3>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Match Requests Section -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 bg-white h-full">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-red-100 text-danger rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-heart-pulse"></i></div>
+                        <h4 class="font-extrabold text-lg text-slate-900 mb-0">Emergency Matches</h4>
+                    </div>
+
+                    {% if matches %}
+                        <div class="d-flex flex-col gap-3">
+                            {% for match in matches %}
+                                <div class="p-3 border border-slate-100 rounded-xl hover-scale bg-slate-50 bg-opacity-30">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <span class="badge bg-danger rounded-full px-2.5 py-1 text-xxs font-bold uppercase tracking-wider mb-1.5 d-inline-block">{{ match.blood_type }} Request</span>
+                                            <h6 class="font-bold text-slate-800 mb-0.5">{{ match.hospital_name }}</h6>
+                                            <p class="text-xxs text-slate-400 mb-0"><i class="fa-solid fa-location-dot"></i> {{ match.city }}</p>
+                                        </div>
+                                        <div>
+                                            {% if match.match_status == 'Notified' %}
+                                                <span class="badge bg-warning text-dark text-xxs px-2.5 py-1 rounded-full uppercase font-bold">Pending</span>
+                                            {% elif match.match_status == 'Accepted' %}
+                                                <span class="badge bg-success text-xxs px-2.5 py-1 rounded-full uppercase font-bold">Accepted ✅</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary text-xxs px-2.5 py-1 rounded-full uppercase font-bold">{{ match.match_status }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    {% if match.match_status == 'Notified' %}
+                                        <div class="d-flex gap-2 mt-3">
+                                            <form method="POST" action="{{ url_for('donor_respond', match_id=match.match_id) }}" class="flex-grow">
+                                                <input type="hidden" name="action" value="accept">
+                                                <button type="submit" class="btn btn-premium btn-sm w-full py-1.5 text-xs">Accept & Schedule</button>
+                                            </form>
+                                            <form method="POST" action="{{ url_for('donor_respond', match_id=match.match_id) }}">
+                                                <input type="hidden" name="action" value="decline">
+                                                <button type="submit" class="btn btn-outline-secondary btn-sm py-1.5 px-3 text-xs rounded-xl">Decline</button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12 text-slate-400">
+                            <i class="fa-solid fa-peace fs-1 mb-2 text-slate-300"></i>
+                            <p class="text-sm mb-0">No active matches found. We will notify you when a hospital needs your blood type.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Donation History Section -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 bg-white h-full">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-green-100 text-success rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <h4 class="font-extrabold text-lg text-slate-900 mb-0">My Donation History</h4>
+                    </div>
+
+                    {% if donations %}
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Hospital</th>
+                                        <th>Units</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for don in donations %}
+                                        <tr>
+                                            <td class="text-xs">{{ don.donation_date.strftime('%d %b %Y') if hasattr(don.donation_date, 'strftime') else don.donation_date }}</td>
+                                            <td class="text-xs font-semibold">{{ don.hospital_name }}</td>
+                                            <td class="text-xs">{{ don.units }}</td>
+                                            <td>
+                                                {% if don.status == 'Scheduled' %}
+                                                    <span class="badge bg-warning text-dark text-xxs px-2 py-0.5 rounded-full uppercase">Scheduled</span>
+                                                {% elif don.status == 'Completed' %}
+                                                    <span class="badge bg-success text-xxs px-2 py-0.5 rounded-full uppercase">Completed</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger text-xxs px-2 py-0.5 rounded-full uppercase">{{ don.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if don.status == 'Scheduled' %}
+                                                    <form method="POST" action="{{ url_for('donor_donation_complete', donation_id=don.donation_id) }}">
+                                                        <button type="submit" class="btn btn-success btn-xs py-1 px-2 text-xxs rounded-lg font-bold">
+                                                            Mark Donated
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="text-slate-400 text-xxs">-</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12 text-slate-400">
+                            <i class="fa-solid fa-hand-holding-heart fs-1 mb-2 text-slate-300"></i>
+                            <p class="text-sm mb-0">You haven't scheduled any donations yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // AJAX availability toggle handler
+    document.getElementById('availability-toggle')?.addEventListener('change', function(e) {
+        const checked = e.target.checked;
+        const statusBadge = document.getElementById('availability-status');
+        
+        fetch("{{ url_for('donor_toggle_availability') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (data.new_state === 1) {
+                    statusBadge.className = "badge bg-success rounded-full px-3 py-1.5 text-xs font-bold uppercase";
+                    statusBadge.innerText = "Available";
+                    e.target.checked = true;
+                } else {
+                    statusBadge.className = "badge bg-secondary rounded-full px-3 py-1.5 text-xs font-bold uppercase";
+                    statusBadge.innerText = "Unavailable";
+                    e.target.checked = false;
+                }
+            } else {
+                alert("Error toggling availability: " + data.error);
+                e.target.checked = !checked; // revert
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Network error updating status.");
+            e.target.checked = !checked; // revert
+        });
+    });
+</script>
+{% endblock %}

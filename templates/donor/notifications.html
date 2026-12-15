@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications — RaktSetu{% endblock %}
+
+{% block content %}
+<div class="py-10 bg-slate-50 min-h-screen">
+    <div class="container px-4 max-w-3xl">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-6">
+            <div>
+                <h1 class="font-extrabold text-2xl text-slate-900 mb-1">My Notifications</h1>
+                <p class="text-xs text-slate-500 mb-0">System alerts and emergency matching notifications are shown here.</p>
+            </div>
+            <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline-secondary btn-sm py-2 px-3 rounded-xl border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="d-flex flex-col gap-4">
+            {% if notifications %}
+                {% for notif in notifications %}
+                    <div class="glass-card p-4 bg-white border border-slate-100 relative hover-lift {% if notif.is_read == 0 %}border-l-4 border-l-red-500{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                            <div class="d-flex align-items-center gap-2.5">
+                                {% if notif.notif_type == 'critical_alert' %}
+                                    <span class="w-8 h-8 rounded-lg bg-red-100 text-danger d-flex align-items-center justify-content-center fs-5"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                                    <span class="badge bg-danger rounded-full px-2 py-1 text-xxs font-extrabold uppercase tracking-wider">Critical Stock Alert</span>
+                                {% elif notif.notif_type == 'request' %}
+                                    <span class="w-8 h-8 rounded-lg bg-rose-50 text-red-500 d-flex align-items-center justify-content-center fs-5"><i class="fa-solid fa-droplet"></i></span>
+                                    <span class="badge bg-danger bg-opacity-10 text-danger rounded-full px-2 py-1 text-xxs font-extrabold uppercase tracking-wider">Emergency Match</span>
+                                {% else %}
+                                    <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 d-flex align-items-center justify-content-center fs-5"><i class="fa-solid fa-info-circle"></i></span>
+                                    <span class="badge bg-secondary rounded-full px-2 py-1 text-xxs font-extrabold uppercase tracking-wider">System</span>
+                                {% endif %}
+                            </div>
+                            
+                            <span class="text-slate-400 text-xxs d-flex align-items-center gap-1">
+                                <i class="fa-solid fa-clock"></i> {{ notif.sent_at.strftime('%d %b, %Y at %I:%M %p') if hasattr(notif.sent_at, 'strftime') else notif.sent_at }}
+                            </span>
+                        </div>
+
+                        <!-- Message content -->
+                        <p class="text-sm text-slate-600 mb-3 mt-1 leading-relaxed">{{ notif.message }}</p>
+
+                        <!-- Action buttons for match requests -->
+                        {% if notif.notif_type == 'request' and notif.match_id %}
+                            <div class="d-flex gap-2 border-t border-slate-100 pt-3 mt-2">
+                                <form method="POST" action="{{ url_for('donor_respond', match_id=notif.match_id) }}" class="flex-grow">
+                                    <input type="hidden" name="action" value="accept">
+                                    <button type="submit" class="btn btn-premium btn-sm w-full py-1.5 text-xs font-semibold">
+                                        <i class="fa-solid fa-circle-check me-1"></i> Accept & Schedule Donation
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('donor_respond', match_id=notif.match_id) }}">
+                                    <input type="hidden" name="action" value="decline">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm py-1.5 px-3 text-xs rounded-xl border-slate-200">
+                                        Decline
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-20 bg-white glass-card">
+                    <div class="text-slate-200 fs-1 mb-3"><i class="fa-solid fa-bell-slash"></i></div>
+                    <h5 class="text-slate-700 font-bold mb-1">All Caught Up!</h5>
+                    <p class="text-slate-400 max-w-xs mx-auto text-sm">You don't have any notifications right now. Check back when emergency alerts arise.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Panel — RaktSetu{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="py-10 bg-slate-50 min-h-screen">
+    <div class="container px-4">
+        <!-- Header -->
+        <div class="row mb-6 align-items-center">
+            <div class="col-md-8">
+                <span class="bg-dark bg-opacity-10 text-slate-800 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-2 d-inline-block">
+                    <i class="fa-solid fa-user-shield me-1"></i> Root Administration
+                </span>
+                <h1 class="font-extrabold text-3xl text-slate-900 mb-1">RaktSetu Control Panel</h1>
+                <p class="text-slate-500 text-sm mb-0">Consolidated analytics and live status feeds across the emergency donor network.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="text-xs text-slate-400 font-semibold"><i class="fa-solid fa-clock me-1"></i> Live Session Active</span>
+            </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="row g-4 mb-6">
+            <!-- Total Donors -->
+            <div class="col-6 col-lg-3">
+                <div class="card kpi-card kpi-primary p-4 h-full bg-white">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Donors</span>
+                    <h3 class="font-extrabold text-3xl text-slate-900 mt-2">{{ kpis.donors }}</h3>
+                </div>
+            </div>
+            <!-- Total Hospitals -->
+            <div class="col-6 col-lg-3">
+                <div class="card kpi-card kpi-info p-4 h-full bg-white">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Hospitals</span>
+                    <h3 class="font-extrabold text-3xl text-slate-900 mt-2">{{ kpis.hospitals }}</h3>
+                </div>
+            </div>
+            <!-- Active Requests -->
+            <div class="col-6 col-lg-3">
+                <div class="card kpi-card kpi-warning p-4 h-full bg-white">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Requests</span>
+                    <h3 class="font-extrabold text-3xl text-amber-500 mt-2">{{ kpis.active_requests }}</h3>
+                </div>
+            </div>
+            <!-- Total Donations -->
+            <div class="col-6 col-lg-3">
+                <div class="card kpi-card kpi-success p-4 h-full bg-white">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Completed Donations</span>
+                    <h3 class="font-extrabold text-3xl text-success mt-2">{{ kpis.total_donations }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Chart: Blood Stock Distribution -->
+            <div class="col-lg-8">
+                <div class="glass-card p-4 bg-white h-full">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-slate-900 text-white rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-chart-bar"></i></div>
+                        <h4 class="font-extrabold text-lg text-slate-900 mb-0">Total Network Blood Stock (All Hospitals)</h4>
+                    </div>
+                    
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="bloodStockChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critical Inventory Alerts Log -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 bg-white h-full">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-red-100 text-danger rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-bell-concierge"></i></div>
+                        <h4 class="font-extrabold text-lg text-slate-900 mb-0">Critical Stock Alerts Log</h4>
+                    </div>
+
+                    {% if alerts %}
+                        <div class="d-flex flex-col gap-3 overflow-y-auto max-h-[300px] pr-1">
+                            {% for alert in alerts %}
+                                <div class="p-3 border border-red-100 rounded-xl bg-red-50 bg-opacity-30">
+                                    <div class="d-flex justify-content-between text-xxs text-red-500 font-bold mb-1.5">
+                                        <span>SYSTEM ALERT</span>
+                                        <span>{{ alert.sent_at.strftime('%H:%M %p') if hasattr(alert.sent_at, 'strftime') else alert.sent_at }}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mb-0 leading-relaxed">{{ alert.message }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-16 text-slate-400">
+                            <i class="fa-solid fa-bell-slash fs-1 mb-2 text-slate-300"></i>
+                            <p class="text-sm mb-0">No inventory alerts triggered yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Activity Timeline Log -->
+            <div class="col-12 mt-4">
+                <div class="glass-card p-4 bg-white">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-slate-900 text-white rounded-lg d-flex align-items-center justify-content-center"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <h4 class="font-extrabold text-lg text-slate-900 mb-0">Live Network Activity Feed</h4>
+                    </div>
+
+                    {% if activity %}
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Action Type</th>
+                                        <th>Operation Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for act in activity %}
+                                        <tr>
+                                            <td class="text-xs text-slate-500">{{ act.activity_date.strftime('%b %d, %Y at %I:%M %p') if hasattr(act.activity_date, 'strftime') else act.activity_date }}</td>
+                                            <td>
+                                                {% if 'Request' in act.activity_type %}
+                                                    <span class="badge bg-warning text-dark text-xxs px-2.5 py-1 rounded-full uppercase font-bold">{{ act.activity_type }}</span>
+                                                {% elif 'Scheduled' in act.activity_type %}
+                                                    <span class="badge bg-info text-dark text-xxs px-2.5 py-1 rounded-full uppercase font-bold">{{ act.activity_type }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-success text-xxs px-2.5 py-1 rounded-full uppercase font-bold">{{ act.activity_type }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-sm font-semibold text-slate-700">{{ act.details }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12 text-slate-400">
+                            <i class="fa-solid fa-wave-square fs-1 mb-2 text-slate-300"></i>
+                            <p class="text-sm mb-0">No network operations logged.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load chart data
+    const chartLabels = [];
+    const chartValues = [];
+    
+    {% for row in chart_data %}
+        chartLabels.push("{{ row.blood_type }}");
+        chartValues.push({{ row.total_units }});
+    {% endfor %}
+
+    const ctx = document.getElementById('bloodStockChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Blood Stock (Units)',
+                data: chartValues,
+                backgroundColor: 'rgba(220, 53, 69, 0.75)',
+                borderColor: 'rgba(220, 53, 69, 1)',
+                borderWidth: 1.5,
+                borderRadius: 8,
+                barPercentage: 0.6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#f1f5f9'
+                    },
+                    ticks: {
+                        color: '#64748b',
+                        font: {
+                            family: 'Outfit'
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#64748b',
+                        font: {
+                            family: 'Outfit',
+                            weight: 'bold'
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

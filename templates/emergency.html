@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Emergency Board — RaktSetu{% endblock %}
+
+{% block content %}
+<div class="py-12 bg-slate-50 min-h-screen">
+    <div class="container px-4">
+        <!-- Header -->
+        <div class="row mb-8">
+            <div class="col-lg-8">
+                <span class="bg-danger bg-opacity-10 text-danger px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-2 d-inline-block">
+                    <i class="fa-solid fa-circle-exclamation text-danger"></i> Live Board
+                </span>
+                <h1 class="font-extrabold text-3xl text-slate-900 mb-2">Emergency Blood Requests</h1>
+                <p class="text-slate-500 mb-0">Hospitals across the region raise these requests in real-time. If compatible, please click volunteer.</p>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="glass-card p-4 bg-white mb-6">
+            <form method="GET" action="{{ url_for('emergency') }}" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="city" class="form-label text-xs font-bold text-slate-500 uppercase tracking-wider">Filter by City</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="fa-solid fa-location-dot"></i></span>
+                        <input type="text" id="city" name="city" value="{{ selected_city }}" placeholder="e.g. Bengaluru" class="form-control border-slate-200 focus:border-red-500 focus:shadow-none py-2">
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <label for="blood_type" class="form-label text-xs font-bold text-slate-500 uppercase tracking-wider">Blood Type Needed</label>
+                    <select id="blood_type" name="blood_type" class="form-select border-slate-200 focus:border-red-500 focus:shadow-none py-2">
+                        <option value="">All Blood Groups</option>
+                        {% for bt in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
+                            <option value="{{ bt }}" {% if selected_blood == bt %}selected{% endif %}>{{ bt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-premium flex-grow py-2.5">
+                        <i class="fa-solid fa-filter me-2"></i> Apply Filters
+                    </button>
+                    <a href="{{ url_for('emergency') }}" class="btn btn-outline-secondary py-2.5 px-3 rounded-xl border-slate-200 hover:bg-slate-50 text-slate-600">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Request Cards Grid -->
+        <div class="row g-4">
+            {% if requests %}
+                {% for req in requests %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="glass-card h-full bg-white flex flex-col justify-between overflow-hidden {% if req.urgency == 'Critical' %}pulse-critical{% endif %}">
+                            <div class="p-4">
+                                <!-- Top Bar (Blood Type & Urgency) -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge-blood" style="width: 46px; height: 46px; font-size: 16px;">{{ req.blood_type }}</span>
+                                    
+                                    {% if req.urgency == 'Critical' %}
+                                        <span class="badge bg-danger rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider d-flex align-items-center gap-1.5">
+                                            <i class="fa-solid fa-triangle-exclamation"></i> Critical
+                                        </span>
+                                    {% elif req.urgency == 'High' %}
+                                        <span class="badge bg-warning text-dark rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider">
+                                            High
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-info text-dark rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider">
+                                            Normal
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Hospital Details -->
+                                <h5 class="font-bold text-slate-800 mb-1">{{ req.hospital_name }}</h5>
+                                <p class="text-xs text-slate-400 mb-3 d-flex align-items-center gap-1">
+                                    <i class="fa-solid fa-location-dot"></i> {{ req.city }}
+                                </p>
+
+                                <!-- Progress/Need Units -->
+                                <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 mb-3">
+                                    <div class="d-flex justify-content-between text-xs font-bold text-slate-500 mb-2">
+                                        <span>Units Fulfilled</span>
+                                        <span>{{ req.units_fulfilled }} / {{ req.units_needed }} Units</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px; border-radius: 4px;">
+                                        {% set progress = (req.units_fulfilled / req.units_needed * 100) | int %}
+                                        <div class="progress-bar bg-danger" role="progressbar" style="width: {{ progress }}%; border-radius: 4px;" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-xs text-slate-400 d-flex align-items-center gap-1">
+                                    <i class="fa-solid fa-clock"></i> Requested on: {{ req.requested_on.strftime('%b %d, %Y at %I:%M %p') if hasattr(req.requested_on, 'strftime') else req.requested_on }}
+                                </div>
+                            </div>
+                            
+                            <!-- Card Actions Footer -->
+                            <div class="border-t border-slate-100 p-3 bg-slate-50 bg-opacity-50">
+                                {% if session.get('role') == 'donor' %}
+                                    <!-- Logged-in donor check compatibility -->
+                                    {% if donor_blood_type %}
+                                        <!-- Wait, donor compatibility check logic -->
+                                        <!-- Check compat: O- is universal, etc. Or let the backend / script verify -->
+                                        <!-- Let's check via form submission. We also do validation inside the volunteer route. -->
+                                        <form method="POST" action="{{ url_for('donor_volunteer', request_id=req.request_id) }}">
+                                            <button type="submit" class="btn btn-premium w-full py-2 text-sm d-flex align-items-center justify-content-center gap-2">
+                                                <i class="fa-solid fa-hand-holding-hand"></i> I Can Donate
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% elif session.get('role') == 'hospital' %}
+                                    <button class="btn btn-outline-secondary w-full py-2 text-sm" disabled>
+                                        Hospital Logged In
+                                    </button>
+                                {% elif session.get('role') == 'admin' %}
+                                    <button class="btn btn-outline-secondary w-full py-2 text-sm" disabled>
+                                        Admin Dashboard Mode
+                                    </button>
+                                {% else %}
+                                    <!-- Guest view -->
+                                    <a href="{{ url_for('donor_login') }}" class="btn btn-premium-outline w-full py-2 text-sm d-flex align-items-center justify-content-center gap-2">
+                                        <i class="fa-solid fa-right-to-bracket"></i> Login to Volunteer
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-16">
+                    <div class="text-slate-300 fs-1 mb-3"><i class="fa-solid fa-heart-crack"></i></div>
+                    <h5 class="text-slate-700 font-bold mb-1">No Active Requests</h5>
+                    <p class="text-slate-400 max-w-sm mx-auto text-sm">There are no open or partially-fulfilled emergency blood requests on the board right now. Check back later.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

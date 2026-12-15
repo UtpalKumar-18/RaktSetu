@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Raise Emergency Request — RaktSetu{% endblock %}
+
+{% block content %}
+<div class="py-16 bg-slate-50 min-h-screen d-flex align-items-center">
+    <div class="container px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-8">
+                <!-- Request Card -->
+                <div class="glass-card p-5 bg-white border border-slate-100 relative overflow-hidden">
+                    <div class="absolute -top-12 -right-12 w-24 h-24 bg-red-50 rounded-full blur-xl opacity-75"></div>
+                    
+                    <div class="text-center mb-6">
+                        <div class="w-12 h-12 bg-red-100 rounded-xl d-flex align-items-center justify-content-center text-danger fs-4 mx-auto mb-3">
+                            <i class="fa-solid fa-square-plus"></i>
+                        </div>
+                        <h3 class="font-extrabold text-2xl text-slate-800">Raise Emergency Request</h3>
+                        <p class="text-slate-500 text-sm">Submit emergency requirements. Our DB procedure will auto-match available donors instantly.</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('hospital_request_new') }}" class="needs-validation" novalidate>
+                        <!-- Blood Type selection -->
+                        <div class="mb-3">
+                            <label for="blood_type" class="form-label text-xs font-bold text-slate-500 uppercase">Blood Group Needed</label>
+                            <select id="blood_type" name="blood_type" class="form-select border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" required>
+                                <option value="" disabled selected>Select blood group</option>
+                                {% for bt in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
+                                    <option value="{{ bt }}">{{ bt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Units Needed -->
+                        <div class="mb-3">
+                            <label for="units_needed" class="form-label text-xs font-bold text-slate-500 uppercase">Units Needed</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-slate-50 border-slate-200 text-slate-400"><i class="fa-solid fa-droplet"></i></span>
+                                <input type="number" id="units_needed" name="units_needed" min="1" class="form-control border-slate-200 py-2.5 focus:border-red-500 focus:shadow-none" placeholder="e.g. 5" required>
+                            </div>
+                            <div class="form-text text-xs text-slate-400">Specify count in blood bags/units needed.</div>
+                        </div>
+
+                        <!-- Urgency Status -->
+                        <div class="mb-4">
+                            <label for="urgency" class="form-label text-xs font-bold text-slate-500 uppercase">Urgency Priority</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check flex-grow p-2.5 border border-slate-200 rounded-xl d-flex align-items-center gap-2">
+                                    <input class="form-check-input ms-0 mt-0" type="radio" name="urgency" id="urgency-critical" value="Critical" required>
+                                    <label class="form-check-label text-sm text-danger font-bold cursor-pointer" for="urgency-critical">Critical</label>
+                                </div>
+                                <div class="form-check flex-grow p-2.5 border border-slate-200 rounded-xl d-flex align-items-center gap-2">
+                                    <input class="form-check-input ms-0 mt-0" type="radio" name="urgency" id="urgency-high" value="High">
+                                    <label class="form-check-label text-sm text-amber-500 font-bold cursor-pointer" for="urgency-high">High</label>
+                                </div>
+                                <div class="form-check flex-grow p-2.5 border border-slate-200 rounded-xl d-flex align-items-center gap-2">
+                                    <input class="form-check-input ms-0 mt-0" type="radio" name="urgency" id="urgency-normal" value="Normal" checked>
+                                    <label class="form-check-label text-sm text-slate-600 font-bold cursor-pointer" for="urgency-normal">Normal</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-premium w-full py-2.5 text-sm font-semibold tracking-wide shadow-lg">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Submit Emergency Request
+                        </button>
+                    </form>
+
+                    <!-- Back dashboard redirect -->
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('hospital_dashboard') }}" class="text-slate-500 text-sm no-underline"><i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enable Bootstrap form validation
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}

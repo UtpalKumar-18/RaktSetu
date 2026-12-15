@@ -1,0 +1,297 @@
+/* ==========================================================================
+   RaktSetu — Blood Bank & Emergency Donor Network
+   Custom Premium Stylesheet
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --primary-color: #dc3545;
+    --primary-hover: #b02a37;
+    --primary-rgb: 220, 53, 69;
+    --dark-color: #0f172a;
+    --dark-card: #1e293b;
+    --light-bg: #f8fafc;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--light-bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--card-shadow);
+    border-radius: 16px;
+    transition: var(--transition-smooth);
+}
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.12);
+}
+
+/* Premium Gradient Headers */
+.gradient-text {
+    background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
+
+.gradient-bg {
+    background: linear-gradient(135deg, #dc3545 0%, #850612 100%);
+}
+
+.gradient-bg-dark {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+/* Buttons Styling */
+.btn-premium {
+    background: linear-gradient(135deg, #dc3545 0%, #ff4d4d 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.25);
+    transition: var(--transition-smooth);
+}
+.btn-premium:hover {
+    background: linear-gradient(135deg, #ff4d4d 0%, #dc3545 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.35);
+}
+
+.btn-premium-outline {
+    background: transparent;
+    color: #dc3545;
+    border: 2px solid #dc3545;
+    border-radius: 12px;
+    padding: 8px 22px;
+    font-weight: 600;
+    transition: var(--transition-smooth);
+}
+.btn-premium-outline:hover {
+    background: #dc3545;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Dashboard Cards */
+.kpi-card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition-smooth);
+}
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background-color: var(--primary-color);
+}
+.kpi-card.kpi-primary::before { background: var(--primary-color); }
+.kpi-card.kpi-success::before { background: #198754; }
+.kpi-card.kpi-warning::before { background: #ffc107; }
+.kpi-card.kpi-info::before { background: #0dcaf0; }
+
+/* Pulse Animation for Critical Requests */
+@keyframes pulse-red {
+    0% {
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+    }
+}
+.pulse-critical {
+    animation: pulse-red 2s infinite;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+/* Micro Animations */
+.hover-scale {
+    transition: var(--transition-smooth);
+}
+.hover-scale:hover {
+    transform: scale(1.03);
+}
+
+.hover-lift {
+    transition: var(--transition-smooth);
+}
+.hover-lift:hover {
+    transform: translateY(-4px);
+}
+
+/* Main Navbar */
+.navbar-custom {
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+.navbar-custom .navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+.navbar-custom .nav-link {
+    font-weight: 500;
+    color: var(--text-dark);
+    margin: 0 6px;
+    transition: var(--transition-smooth);
+}
+.navbar-custom .nav-link:hover, 
+.navbar-custom .nav-link.active {
+    color: var(--primary-color);
+}
+
+/* Hero Section */
+.hero-section {
+    position: relative;
+    padding: 100px 0 80px;
+    background: radial-gradient(circle at 10% 20%, rgba(255, 235, 235, 0.6) 0%, rgba(255, 255, 255, 0.9) 90%);
+}
+
+/* Notification Badge */
+.notif-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: var(--primary-color);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+/* Blood Drop Animation */
+@keyframes drop {
+    0% { transform: translateY(-10px) scale(0.9); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(10px) scale(1); opacity: 0; }
+}
+.blood-drop {
+    display: inline-block;
+    color: var(--primary-color);
+    animation: drop 2s infinite ease-in-out;
+}
+
+/* Footers */
+footer {
+    background-color: #0f172a;
+    color: #94a3b8;
+    margin-top: auto;
+}
+
+/* Availability Toggle Switch */
+.switch-container {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+.switch-input {
+    display: none;
+}
+.switch-label {
+    position: relative;
+    width: 48px;
+    height: 24px;
+    background-color: #cbd5e1;
+    border-radius: 12px;
+    transition: var(--transition-smooth);
+}
+.switch-label::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: var(--transition-smooth);
+}
+.switch-input:checked + .switch-label {
+    background-color: #198754;
+}
+.switch-input:checked + .switch-label::after {
+    left: 26px;
+}
+
+/* Tables Custom Styling */
+.table-custom {
+    border-radius: 12px;
+    overflow: hidden;
+    border: none;
+}
+.table-custom thead {
+    background-color: #f1f5f9;
+}
+.table-custom th {
+    font-weight: 600;
+    color: #475569;
+    border-bottom: 2px solid #e2e8f0;
+}
+.table-custom td {
+    vertical-align: middle;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Blood Group Badges */
+.badge-blood {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 14px;
+    background-color: rgba(220, 53, 69, 0.1);
+    color: var(--primary-color);
+    border: 1px solid rgba(220, 53, 69, 0.2);
+}

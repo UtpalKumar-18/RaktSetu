@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RaktSetu — Blood Bank & Emergency Donor Network{% endblock %}</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="RaktSetu is a real-time blood bank inventory system and emergency donor network that connects hospitals, donors, and administrators to save lives instantly.">
+    <meta name="keywords" content="blood bank, emergency donor, save lives, blood donation, hospital blood network">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: {
+                preflight: false, // Disables Tailwind's reset to prevent collision with Bootstrap 5
+            }
+        }
+    </script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header / Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top py-3">
+        <div class="container px-4">
+            <a class="navbar-brand text-danger d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+                <i class="fa-solid fa-droplet text-red-600 blood-drop"></i>
+                <span class="text-slate-900">Rakt</span><span class="text-red-600">Setu</span>
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-1 mt-3 mt-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/emergency' %}active{% endif %}" href="{{ url_for('emergency') }}">Emergency Board</a>
+                    </li>
+                    
+                    {% if session.get('role') == 'donor' %}
+                        <!-- Donor Links -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/donor/dashboard' in request.path %}active{% endif %}" href="{{ url_for('donor_dashboard') }}">My Dashboard</a>
+                        </li>
+                        <li class="nav-item position-relative">
+                            <a class="nav-link {% if '/donor/notifications' in request.path %}active{% endif %}" href="{{ url_for('donor_notifications') }}">
+                                <i class="fa-solid fa-bell"></i>
+                                <span class="d-inline d-lg-none ms-2">Notifications</span>
+                                <span id="nav-notif-badge" class="notif-badge d-none">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <div class="dropdown">
+                                <button class="btn btn-outline-danger dropdown-toggle rounded-lg d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-user-circle"></i> {{ session.get('name') }}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 rounded-xl">
+                                    <li><a class="dropdown-item py-2" href="{{ url_for('donor_dashboard') }}"><i class="fa-solid fa-gauge me-2 text-danger"></i>Dashboard</a></li>
+                                    <li><a class="dropdown-item py-2" href="{{ url_for('donor_notifications') }}"><i class="fa-solid fa-bell me-2 text-danger"></i>Notifications</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('donor_logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                    
+                    {% elif session.get('role') == 'hospital' %}
+                        <!-- Hospital Links -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/hospital/dashboard' in request.path %}active{% endif %}" href="{{ url_for('hospital_dashboard') }}">Hospital Hub</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/hospital/request/new' in request.path %}active{% endif %}" href="{{ url_for('hospital_request_new') }}"><i class="fa-solid fa-plus-circle me-1 text-danger"></i>Raise Request</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <div class="dropdown">
+                                <button class="btn btn-danger dropdown-toggle rounded-lg d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-hospital"></i> {{ session.get('name') }}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 rounded-xl">
+                                    <li><a class="dropdown-item py-2" href="{{ url_for('hospital_dashboard') }}"><i class="fa-solid fa-gauge me-2 text-danger"></i>Dashboard</a></li>
+                                    <li><a class="dropdown-item py-2" href="{{ url_for('hospital_request_new') }}"><i class="fa-solid fa-plus-circle me-2 text-danger"></i>Raise Request</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('hospital_logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                    
+                    {% elif session.get('role') == 'admin' %}
+                        <!-- Admin Links -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/admin/dashboard' in request.path %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-outline-dark rounded-lg d-flex align-items-center gap-2" href="{{ url_for('donor_logout') }}">
+                                <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            </a>
+                        </li>
+                        
+                    {% else %}
+                        <!-- Guest Links -->
+                        <li class="nav-item dropdown ms-lg-2">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Register
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg mt-2 rounded-xl">
+                                <li><a class="dropdown-item py-2" href="{{ url_for('donor_register') }}"><i class="fa-solid fa-user-plus me-2 text-danger"></i>As a Donor</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ url_for('hospital_register') }}"><i class="fa-solid fa-hospital-user me-2 text-danger"></i>As a Hospital</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Login
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg mt-2 rounded-xl">
+                                <li><a class="dropdown-item py-2" href="{{ url_for('donor_login') }}"><i class="fa-solid fa-right-to-bracket me-2 text-danger"></i>Donor Login</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ url_for('hospital_login') }}"><i class="fa-solid fa-hospital me-2 text-danger"></i>Hospital Login</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2" href="{{ url_for('admin_login') }}"><i class="fa-solid fa-user-shield me-2 text-slate-700"></i>Admin Login</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-premium d-flex align-items-center gap-2" href="{{ url_for('emergency') }}">
+                                <i class="fa-solid fa-circle-exclamation"></i> Emergency Need
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages Container -->
+    <div class="container px-4 mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show border-0 shadow-sm rounded-xl py-3 px-4 d-flex align-items-center gap-2" role="alert">
+                        {% if category == 'success' %}
+                            <i class="fa-solid fa-circle-check text-success fs-5"></i>
+                        {% elif category == 'danger' or category == 'error' %}
+                            <i class="fa-solid fa-triangle-exclamation text-danger fs-5"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info text-info fs-5"></i>
+                        {% endif %}
+                        <div>{{ message }}</div>
+                        <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer py-5 mt-auto">
+        <div class="container px-4">
+            <div class="row gy-4">
+                <div class="col-lg-4">
+                    <a class="text-danger d-flex align-items-center gap-2 text-2xl font-bold no-underline mb-3" href="{{ url_for('index') }}">
+                        <i class="fa-solid fa-droplet text-red-600"></i>
+                        <span class="text-white">Rakt</span><span class="text-red-600">Setu</span>
+                    </a>
+                    <p class="text-slate-400 max-w-sm">
+                        RaktSetu is a dedicated platform designed to bridge the gap between emergency blood requirements and donors, leveraging modern database matching.
+                    </p>
+                </div>
+                <div class="col-6 col-lg-2 ms-lg-auto">
+                    <h6 class="text-white font-bold mb-3 uppercase tracking-wider text-sm">Quick Links</h6>
+                    <ul class="list-unstyled d-flex flex-col gap-2">
+                        <li><a href="{{ url_for('index') }}" class="text-slate-400 hover:text-white no-underline transition-colors text-sm">Home</a></li>
+                        <li><a href="{{ url_for('emergency') }}" class="text-slate-400 hover:text-white no-underline transition-colors text-sm">Emergency Board</a></li>
+                        <li><a href="{{ url_for('donor_login') }}" class="text-slate-400 hover:text-white no-underline transition-colors text-sm">Donor Portal</a></li>
+                        <li><a href="{{ url_for('hospital_login') }}" class="text-slate-400 hover:text-white no-underline transition-colors text-sm">Hospital Hub</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="text-white font-bold mb-3 uppercase tracking-wider text-sm">Legal & Dev</h6>
+                    <ul class="list-unstyled d-flex flex-col gap-2">
+                        <li><a href="#" class="text-slate-400 hover:text-white no-underline transition-colors text-sm">Privacy Policy</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white no-underline transition-colors text-sm">Terms of Use</a></li>
+                        <li><a href="{{ url_for('admin_login') }}" class="text-slate-400 hover:text-white no-underline transition-colors text-sm">Admin Access</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h6 class="text-white font-bold mb-3 uppercase tracking-wider text-sm">Get in Touch</h6>
+                    <p class="text-slate-400 text-sm mb-2"><i class="fa-solid fa-envelope me-2"></i> support@raktsetu.org</p>
+                    <p class="text-slate-400 text-sm mb-2"><i class="fa-solid fa-phone me-2"></i> +91 80 1234 5678</p>
+                    <p class="text-slate-400 text-sm"><i class="fa-solid fa-location-dot me-2"></i> Bengaluru, Karnataka, India</p>
+                </div>
+            </div>
+            <hr class="border-slate-800 my-4">
+            <div class="row align-items-center gy-2">
+                <div class="col-md-6 text-center text-md-start text-xs text-slate-500">
+                    &copy; 2026 RaktSetu. Made for College DBMS & Web Project.
+                </div>
+                <div class="col-md-6 text-center text-md-end text-xs text-slate-500">
+                    Designed with Bootstrap 5 & Tailwind CSS. Powered by Oracle Database.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- Main JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
